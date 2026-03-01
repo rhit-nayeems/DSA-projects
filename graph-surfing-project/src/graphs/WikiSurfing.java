@@ -43,22 +43,20 @@ public class WikiSurfing {
 	 */
 	private static void readVertices(Map<Integer,String> indexToKey, 
 			Map<String,Integer> keyToIndex, String pageNamesFileName) {
-		Scanner sc = null;
-		try {
-			sc = new Scanner(new File(pageNamesFileName), "utf-8");
-		} catch (FileNotFoundException e) {
-			System.err.printf("Could not find file %s%n",pageNamesFileName);
-		}
-		// Searches for a number (-> index), followed by a space, followed by the remainder of the line (-> pageName)
-		Pattern pageNamePattern = Pattern.compile("(\\d*)( )(.*)"); 
-		while (sc.hasNextLine()) {
-			Matcher matcher = pageNamePattern.matcher(sc.nextLine());
-			if (matcher.find()) {
-				int index = Integer.parseInt(matcher.group(1));
-				String pageName = matcher.group(3);
-				indexToKey.put(index, pageName);
-				keyToIndex.put(pageName, index);
+		try (Scanner sc = new Scanner(new File(pageNamesFileName), "utf-8")) {
+			// Searches for a number (-> index), followed by a space, followed by the remainder of the line (-> pageName)
+			Pattern pageNamePattern = Pattern.compile("(\\d*)( )(.*)");
+			while (sc.hasNextLine()) {
+				Matcher matcher = pageNamePattern.matcher(sc.nextLine());
+				if (matcher.find()) {
+					int index = Integer.parseInt(matcher.group(1));
+					String pageName = matcher.group(3);
+					indexToKey.put(index, pageName);
+					keyToIndex.put(pageName, index);
+				}
 			}
+		} catch (FileNotFoundException e) {
+			throw new IllegalStateException("Could not find file " + pageNamesFileName, e);
 		}
 	}
 		
@@ -74,20 +72,19 @@ public class WikiSurfing {
 		/*
 		 * Read in the edges
 		 */
-		Scanner sc = null;
-		try {
-			sc = new Scanner(new File(linksFileName));
-		} catch (FileNotFoundException e) {
-			System.err.printf("Could not find file %s%n",linksFileName);
-		}
-		while (sc.hasNext()) {
-			Integer fromInd = sc.nextInt();
-			String from = indexToKey.get(fromInd);
-			Integer toInd = sc.nextInt();
-			String to = indexToKey.get(toInd);
-			if (graph.hasVertex(to) && graph.hasVertex(from)) {
-				graph.addEdge(from, to);
+		try (Scanner sc = new Scanner(new File(linksFileName))) {
+			while (sc.hasNext()) {
+				Integer fromInd = sc.nextInt();
+				String from = indexToKey.get(fromInd);
+				Integer toInd = sc.nextInt();
+				String to = indexToKey.get(toInd);
+				if (graph.hasVertex(to) && graph.hasVertex(from)) {
+					graph.addEdge(from, to);
+				}
 			}
+		} catch (FileNotFoundException e) {
+			throw new IllegalStateException("Could not find file " + linksFileName, e);
 		}
 	}
 }
+

@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.ConcurrentModificationException;
 import java.util.NoSuchElementException;
 import java.util.Stack;
 
@@ -13,12 +14,14 @@ import java.util.Stack;
 
 public class BinarySearchTree<T extends Comparable<T>> implements Iterable<T> {
 	private Node root;
+	private int modCount;
 
 	// You will like NULL NODEs (a common software design pattern) once you get used to them.
 	private final Node NULL_NODE = new Node();
 
 	public BinarySearchTree() {
 		root = NULL_NODE;
+		modCount = 0;
 	}
 
 	public int size() {
@@ -75,6 +78,9 @@ public class BinarySearchTree<T extends Comparable<T>> implements Iterable<T> {
 		}
 		BoolMut changed = new BoolMut(false);
 		this.root = this.root.insert(o, changed);
+		if (changed.value) {
+			modCount++;
+		}
 		return changed.value;
 	}
 
@@ -84,6 +90,9 @@ public class BinarySearchTree<T extends Comparable<T>> implements Iterable<T> {
 		}
 		BoolMut changed = new BoolMut(false);
 		this.root = this.root.remove(element, changed);
+		if (changed.value) {
+			modCount++;
+		}
 		return changed.value;
 	}
 
@@ -305,42 +314,70 @@ public class BinarySearchTree<T extends Comparable<T>> implements Iterable<T> {
 	 */
 	private class PreOrderIterator implements Iterator<T> {
 
-		Stack<Node> stk;
+		private final ArrayList<T> elements;
+		private int index;
+		private int expectedModCount;
+		private int lastReturnedIndex;
+		private boolean canRemove;
 
 		PreOrderIterator() {
-			this.stk = new Stack<>();
+			this.elements = new ArrayList<>();
+			Stack<Node> stk = new Stack<>();
 			if (root != NULL_NODE) {
-				this.stk.push(root);
+				stk.push(root);
+			}
+			while (!stk.isEmpty()) {
+				Node node = stk.pop();
+				elements.add(node.data);
+				if (node.right != NULL_NODE) {
+					stk.push(node.right);
+				}
+				if (node.left != NULL_NODE) {
+					stk.push(node.left);
+				}
+			}
+			this.index = 0;
+			this.expectedModCount = BinarySearchTree.this.modCount;
+			this.lastReturnedIndex = -1;
+			this.canRemove = false;
+		}
+
+		private void checkForConcurrentModification() {
+			if (this.expectedModCount != BinarySearchTree.this.modCount) {
+				throw new ConcurrentModificationException();
 			}
 		}
 
 		@Override
 		public boolean hasNext() {
-			return !stk.isEmpty();
+			checkForConcurrentModification();
+			return this.index < this.elements.size();
 		}
 
 		@Override
 		public T next() {
+			checkForConcurrentModification();
 			if (!hasNext()) {
 				throw new NoSuchElementException();
 			}
-
-			Node temp = stk.pop();
-
-			if (temp.right != NULL_NODE) {
-				stk.push(temp.right);
-			}
-
-			if (temp.left != NULL_NODE) {
-				stk.push(temp.left);
-			}
-
-			return temp.data;
+			this.lastReturnedIndex = this.index;
+			this.canRemove = true;
+			return this.elements.get(this.index++);
 		}
 
 		@Override
 		public void remove() {
-			throw new UnsupportedOperationException();
+			checkForConcurrentModification();
+			if (!this.canRemove) {
+				throw new IllegalStateException();
+			}
+			T valueToRemove = this.elements.remove(this.lastReturnedIndex);
+			if (this.lastReturnedIndex < this.index) {
+				this.index--;
+			}
+			BinarySearchTree.this.remove(valueToRemove);
+			this.expectedModCount = BinarySearchTree.this.modCount;
+			this.canRemove = false;
 		}
 	}
 	/*
@@ -384,48 +421,59 @@ public class BinarySearchTree<T extends Comparable<T>> implements Iterable<T> {
 
 	private class InOrderIterator implements Iterator<T> {
 
-		Stack<Node> stack;
-        private Node current;
+		private final ArrayList<T> elements;
+		private int index;
+		private int expectedModCount;
+		private int lastReturnedIndex;
+		private boolean canRemove;
 
-        InOrderIterator() {
-            this.stack = new Stack<>();
-            this.current = root;
+		InOrderIterator() {
+			this.elements = BinarySearchTree.this.toArrayList();
+			this.index = 0;
+			this.expectedModCount = BinarySearchTree.this.modCount;
+			this.lastReturnedIndex = -1;
+			this.canRemove = false;
+		}
 
-            while (current != NULL_NODE) {
-                stack.push(current);
-                current = current.left;
-            }
-        }
+		private void checkForConcurrentModification() {
+			if (this.expectedModCount != BinarySearchTree.this.modCount) {
+				throw new ConcurrentModificationException();
+			}
+		}
 
-        @Override
-        public boolean hasNext() {
-            return !stack.isEmpty();
-        }
+		@Override
+		public boolean hasNext() {
+			checkForConcurrentModification();
+			return this.index < this.elements.size();
+		}
 
 		@Override
 		public T next() throws NoSuchElementException {
+			checkForConcurrentModification();
 			if (!hasNext()) {
-                throw new NoSuchElementException();
-            }
-            Node node = stack.pop();
-            T result = node.data;
-
-            if (node.right != NULL_NODE) {
-                Node current = node.right;
-                while (current != NULL_NODE) {
-                    stack.push(current);
-                    current = current.left;
-                }
-            }
-
-            return result;
-        }
+				throw new NoSuchElementException();
+			}
+			this.lastReturnedIndex = this.index;
+			this.canRemove = true;
+			return this.elements.get(this.index++);
+		}
 
 		@Override
 		public void remove() {
-			throw new UnsupportedOperationException();
+			checkForConcurrentModification();
+			if (!this.canRemove) {
+				throw new IllegalStateException();
+			}
+			T valueToRemove = this.elements.remove(this.lastReturnedIndex);
+			if (this.lastReturnedIndex < this.index) {
+				this.index--;
+			}
+			BinarySearchTree.this.remove(valueToRemove);
+			this.expectedModCount = BinarySearchTree.this.modCount;
+			this.canRemove = false;
 		}
 	}
 
 
 }
+
