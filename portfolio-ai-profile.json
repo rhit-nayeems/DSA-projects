@@ -1,0 +1,335 @@
+﻿{
+  "portfolio_meta": {
+    "portfolio_name": "Algorithms Projects Portfolio",
+    "repo_root": "C:/Users/nayeems/Downloads/portfolio-projects/algorithms-projects",
+    "last_verified_date": "2026-03-01",
+    "primary_run_command": "powershell -ExecutionPolicy Bypass -File .\\run-all.ps1",
+    "environment": {
+      "java": "javac 25.0.1",
+      "python": "Python 3.14.2",
+      "maven": "Apache Maven 3.9.12"
+    },
+    "artifacts_summary": {
+      "csv_reports": 5,
+      "png_graphs": 3,
+      "gif_demos": 2
+    }
+  },
+  "automation": {
+    "script": "C:/Users/nayeems/Downloads/portfolio-projects/algorithms-projects/run-all.ps1",
+    "pipeline_steps": [
+      "Compile and run BST vs AVL benchmark",
+      "Compile and run Doublets BFS/DFS/Greedy/A* comparison",
+      "Compile and run Graph SCC scaling benchmark",
+      "Compile and run Sorting distribution analysis",
+      "Compile and run Editor Tree rope-like stress benchmark",
+      "Generate demo GIFs and benchmark PNG graphs"
+    ],
+    "outputs": [
+      "binary-search-tree-project/analysis/bst-avl-comparison.csv",
+      "doublets-project/analysis/doublets-search-comparison.csv",
+      "graph-surfing-project/analysis/scc-scaling-results.csv",
+      "sorting-races-project/analysis/sorting-input-distribution-analysis.csv",
+      "editor-trees-project/analysis/editortree-rope-stress.csv",
+      "assets/demos/editor-tree-demo.gif",
+      "assets/demos/graph-surfing-demo.gif",
+      "assets/graphs/bst-avl-height.png",
+      "assets/graphs/graph-scc-scaling.png",
+      "assets/graphs/editor-rope-stress.png"
+    ]
+  },
+  "projects": [
+    {
+      "id": "bst-advanced",
+      "name": "Binary Search Tree Advanced Comparison",
+      "location": "binary-search-tree-project",
+      "added_files": [
+        "src/AVLTree.java",
+        "src/BSTAdvancedComparison.java"
+      ],
+      "algorithms": [
+        "Unbalanced Binary Search Tree insertion",
+        "AVL insertion with rotations and rebalance"
+      ],
+      "benchmark_design": {
+        "sizes": [1000, 5000, 10000, 25000, 50000, 100000],
+        "trials_per_size": 5,
+        "total_runs": 30,
+        "seed": 42,
+        "metrics": [
+          "bst_height",
+          "avl_height",
+          "bst_insert_ms",
+          "avl_insert_ms",
+          "bst_size",
+          "avl_size"
+        ]
+      },
+      "results": {
+        "size_100000_avg_bst_height": 38.8,
+        "size_100000_avg_avl_height": 19.0,
+        "size_100000_height_ratio_bst_to_avl": 2.04,
+        "overall_avg_bst_insert_ms": 7.276,
+        "overall_avg_avl_insert_ms": 8.047,
+        "overall_avl_insert_time_overhead_pct": 10.6,
+        "height_ratio_by_size": [
+          { "size": 1000, "ratio": 1.87 },
+          { "size": 5000, "ratio": 1.89 },
+          { "size": 10000, "ratio": 2.0 },
+          { "size": 25000, "ratio": 2.0 },
+          { "size": 50000, "ratio": 2.01 },
+          { "size": 100000, "ratio": 2.04 }
+        ]
+      },
+      "artifacts": {
+        "csv": "binary-search-tree-project/analysis/bst-avl-comparison.csv",
+        "graph": "assets/graphs/bst-avl-height.png"
+      },
+      "portfolio_value": [
+        "Demonstrates balanced-tree invariants and rotation correctness",
+        "Shows performance vs structure tradeoff with real measurements"
+      ]
+    },
+    {
+      "id": "doublets-astar",
+      "name": "Doublets Search Strategy Comparison",
+      "location": "doublets-project",
+      "added_files": [
+        "src/AStarDoubletsSolver.java",
+        "src/DoubletsSearchComparison.java"
+      ],
+      "algorithms": [
+        "BFS",
+        "DFS",
+        "Greedy Best-First",
+        "A* with f(n)=g(n)+h(n), h=Hamming distance"
+      ],
+      "dataset": {
+        "dictionary_file": "DoubletsData/english.cleaned.all.35.txt",
+        "dictionary_entries": 38
+      },
+      "benchmark_design": {
+        "cases": 7,
+        "algorithms_per_case": 4,
+        "total_runs": 28,
+        "metrics": [
+          "path_length",
+          "nodes_expanded",
+          "max_frontier",
+          "elapsed_ms"
+        ]
+      },
+      "results": {
+        "solvable_cases": 5,
+        "unsolvable_cases": 2,
+        "astar_matched_bfs_shortest_paths_on_solvable": true,
+        "astar_vs_bfs_avg_nodes_expanded_reduction_pct": 17.36,
+        "algorithm_avg_nodes_expanded": {
+          "BFS": 5.14,
+          "DFS": 5.14,
+          "GreedyBestFirst": 5.14,
+          "A*": 4.43
+        },
+        "algorithm_avg_elapsed_ms": {
+          "BFS": 0.265,
+          "DFS": 0.067,
+          "GreedyBestFirst": 0.841,
+          "A*": 0.45
+        },
+        "case_examples": [
+          { "case": "bear->head", "bfs_len": 3, "astar_len": 3, "bfs_nodes": 3, "astar_nodes": 2 },
+          { "case": "boat->ship", "bfs_len": 6, "astar_len": 6, "bfs_nodes": 6, "astar_nodes": 5 },
+          { "case": "snowy->flake", "bfs_len": 8, "astar_len": 8, "bfs_nodes": 8, "astar_nodes": 7 },
+          { "case": "iced->warm", "bfs_len": 10, "astar_len": 10, "bfs_nodes": 10, "astar_nodes": 9 },
+          { "case": "slow->fast", "bfs_len": 7, "astar_len": 7, "bfs_nodes": 7, "astar_nodes": 6 }
+        ]
+      },
+      "artifacts": {
+        "csv": "doublets-project/analysis/doublets-search-comparison.csv"
+      },
+      "portfolio_value": [
+        "Demonstrates heuristic search design and instrumentation",
+        "Shows correctness-preserving optimization compared to uninformed search"
+      ]
+    },
+    {
+      "id": "graph-scc-scaling",
+      "name": "Graph Surfing SCC Algorithm Scaling",
+      "location": "graph-surfing-project",
+      "added_files": [
+        "src/graphs/SccAlgorithms.java",
+        "src/graphs/SccScalingBenchmark.java"
+      ],
+      "algorithms": [
+        "Baseline SCC from AdjacencyListGraph",
+        "Tarjan SCC",
+        "Kosaraju SCC"
+      ],
+      "benchmark_design": {
+        "graph_sizes": [250, 500, 1000, 2000, 4000],
+        "edge_factors": [2, 4],
+        "trials_per_configuration": 3,
+        "total_runs": 30,
+        "seed": 314159,
+        "metrics": [
+          "baseline_ms",
+          "tarjan_ms",
+          "kosaraju_ms",
+          "component_size"
+        ],
+        "correctness_guard": "Throw on SCC mismatch between baseline, Tarjan, and Kosaraju"
+      },
+      "results": {
+        "scc_mismatch_failures": 0,
+        "overall_avg_runtime_ms": {
+          "baseline": 0.76,
+          "tarjan": 1.073,
+          "kosaraju": 0.826
+        },
+        "avg_runtime_by_size": [
+          { "size": 250, "baseline": 0.539, "tarjan": 0.693, "kosaraju": 0.641, "avg_component_size": 201.5 },
+          { "size": 500, "baseline": 0.594, "tarjan": 0.419, "kosaraju": 0.361, "avg_component_size": 403.5 },
+          { "size": 1000, "baseline": 0.651, "tarjan": 0.623, "kosaraju": 0.69, "avg_component_size": 787.0 },
+          { "size": 2000, "baseline": 0.65, "tarjan": 1.097, "kosaraju": 1.018, "avg_component_size": 1602.3 },
+          { "size": 4000, "baseline": 1.365, "tarjan": 2.531, "kosaraju": 1.42, "avg_component_size": 2768.5 }
+        ]
+      },
+      "dataset_context": {
+        "wiki_names_lines": 329976,
+        "wiki_links_lines": 329967,
+        "scaling_workload_type": "Synthetic random directed graphs"
+      },
+      "artifacts": {
+        "csv": "graph-surfing-project/analysis/scc-scaling-results.csv",
+        "graph": "assets/graphs/graph-scc-scaling.png",
+        "demo_gif": "assets/demos/graph-surfing-demo.gif"
+      },
+      "portfolio_value": [
+        "Demonstrates multiple SCC implementations with correctness cross-checks",
+        "Shows scaling methodology under controlled graph density changes"
+      ]
+    },
+    {
+      "id": "sorting-distribution",
+      "name": "Sorting Input Distribution Analysis + JMH Scaffold",
+      "location": "sorting-races-project",
+      "added_files": [
+        "src/SortingDistributionAnalyzer.java",
+        "jmh/src/main/java/SortingJmhBenchmark.java",
+        "jmh/src/main/java/InputDistributionAnalysis.java",
+        "jmh/pom.xml"
+      ],
+      "benchmark_targets_in_jmh_scaffold": [
+        "Arrays.sort(int[])",
+        "Arrays.sort(Integer[])",
+        "QuickSort.quickSort(int[])",
+        "BinaryHeap.sort(Integer[])",
+        "SortRunner.bstSort(Integer[])"
+      ],
+      "analysis_design": {
+        "sizes": [10000, 50000, 100000],
+        "distributions": [
+          "RANDOM",
+          "UNIQUE_SHUFFLED",
+          "ALMOST_SORTED",
+          "REVERSE_ALMOST_SORTED"
+        ],
+        "scenarios": 12,
+        "inversion_samples_per_scenario": 20000,
+        "metrics": [
+          "unique_ratio",
+          "sampled_inversion_ratio"
+        ]
+      },
+      "results": {
+        "inversion_ratio_range": { "min": 0.01055, "max": 0.98845 },
+        "avg_by_distribution": {
+          "RANDOM": { "avg_unique_ratio": 0.99998, "avg_sampled_inversion_ratio": 0.49752 },
+          "UNIQUE_SHUFFLED": { "avg_unique_ratio": 1.0, "avg_sampled_inversion_ratio": 0.5012 },
+          "ALMOST_SORTED": { "avg_unique_ratio": 1.0, "avg_sampled_inversion_ratio": 0.01145 },
+          "REVERSE_ALMOST_SORTED": { "avg_unique_ratio": 1.0, "avg_sampled_inversion_ratio": 0.98743 }
+        }
+      },
+      "current_state": {
+        "lightweight_analyzer": "Runnable and included in run-all pipeline",
+        "jmh_module": "Scaffolded but not fully package-clean in current state"
+      },
+      "artifacts": {
+        "csv": "sorting-races-project/analysis/sorting-input-distribution-analysis.csv"
+      },
+      "portfolio_value": [
+        "Demonstrates distribution-aware benchmark design",
+        "Shows understanding of how orderedness drives sort behavior"
+      ]
+    },
+    {
+      "id": "editor-tree-rope-stress",
+      "name": "Editor Trees Rope-like Split/Concat Stress",
+      "location": "editor-trees-project",
+      "added_files": [
+        "src/editortrees/EditTreeRopeStress.java"
+      ],
+      "operations": [
+        "split(EditTree, index)",
+        "concat(EditTree, EditTree)",
+        "integrity validation after repeated split/concat"
+      ],
+      "benchmark_design": {
+        "sizes": [1000, 5000, 10000, 20000, 40000],
+        "iterations_per_size": 400,
+        "total_split_operations": 2000,
+        "total_concat_operations": 2000,
+        "seed": 2026,
+        "metrics": [
+          "avg_split_us",
+          "avg_concat_us",
+          "total_ms"
+        ]
+      },
+      "results": {
+        "rows": [
+          { "size": 1000, "avg_split_us": 98.334, "avg_concat_us": 100.497, "total_ms": 79.749 },
+          { "size": 5000, "avg_split_us": 415.758, "avg_concat_us": 435.078, "total_ms": 340.67 },
+          { "size": 10000, "avg_split_us": 874.28, "avg_concat_us": 957.227, "total_ms": 733.521 },
+          { "size": 20000, "avg_split_us": 1886.618, "avg_concat_us": 2076.945, "total_ms": 1586.665 },
+          { "size": 40000, "avg_split_us": 4053.941, "avg_concat_us": 4418.403, "total_ms": 3390.589 }
+        ],
+        "growth_1000_to_40000": {
+          "split_factor": 41.23,
+          "concat_factor": 43.97
+        }
+      },
+      "artifacts": {
+        "csv": "editor-trees-project/analysis/editortree-rope-stress.csv",
+        "graph": "assets/graphs/editor-rope-stress.png",
+        "demo_gif": "assets/demos/editor-tree-demo.gif"
+      },
+      "portfolio_value": [
+        "Demonstrates text-structure stress profiling with invariants",
+        "Provides clear scaling evidence using operation-level timings"
+      ]
+    }
+  ],
+  "cross_project_story": {
+    "headline": "Advanced algorithm variants + reproducible evidence pipeline",
+    "resume_safe_claims": [
+      "Built a 5-project Java algorithms portfolio with AVL, A*, and SCC algorithm comparisons backed by benchmark artifacts.",
+      "Automated full execution and artifact generation with one script, producing CSV reports, performance graphs, and demo GIFs."
+    ],
+    "keywords": [
+      "Java",
+      "Algorithms",
+      "Data Structures",
+      "AVL",
+      "A*",
+      "BFS",
+      "DFS",
+      "Tarjan",
+      "Kosaraju",
+      "Benchmarking",
+      "Performance Analysis",
+      "Reproducibility",
+      "Automation"
+    ]
+  }
+}
