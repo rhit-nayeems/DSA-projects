@@ -10,13 +10,18 @@ import java.util.Random;
 
 /**
  * Generates a CSV comparing unbalanced BST vs AVL height and insertion time.
+ *
+ * Timing method: a warm-up pass lets the JIT compile both trees before anything is
+ * measured, the tree that runs first alternates each trial so neither always pays for
+ * a cold cache, and 30 trials per size give a stable median.
  */
 public class BSTAdvancedComparison {
 
     public static void main(String[] args) throws IOException {
         int[] sizes = {1000, 5000, 10000, 25000, 50000, 100000};
-        int trials = 5;
+        int trials = 30;
         Random random = new Random(42);
+        warmUp(new Random(7));
 
         StringBuilder csv = new StringBuilder();
         csv.append("size,trial,bst_height,avl_height,bst_insert_ms,avl_insert_ms,bst_size,avl_size\n");
@@ -26,18 +31,16 @@ public class BSTAdvancedComparison {
                 int[] values = uniqueValues(size, random);
 
                 BinarySearchTree<Integer> bst = new BinarySearchTree<>();
-                long bstStart = System.nanoTime();
-                for (int v : values) {
-                    bst.insert(v);
-                }
-                long bstNanos = System.nanoTime() - bstStart;
-
                 AVLTree<Integer> avl = new AVLTree<>();
-                long avlStart = System.nanoTime();
-                for (int v : values) {
-                    avl.insert(v);
+                long bstNanos;
+                long avlNanos;
+                if (trial % 2 == 1) {
+                    bstNanos = timeBst(bst, values);
+                    avlNanos = timeAvl(avl, values);
+                } else {
+                    avlNanos = timeAvl(avl, values);
+                    bstNanos = timeBst(bst, values);
                 }
-                long avlNanos = System.nanoTime() - avlStart;
 
                 csv.append(size).append(',')
                         .append(trial).append(',')
@@ -64,6 +67,31 @@ public class BSTAdvancedComparison {
         Path outFile = outDir.resolve("bst-avl-comparison.csv");
         Files.writeString(outFile, csv.toString(), StandardCharsets.UTF_8);
         System.out.println("Wrote " + outFile.toAbsolutePath());
+    }
+
+    private static long timeBst(BinarySearchTree<Integer> tree, int[] values) {
+        long start = System.nanoTime();
+        for (int v : values) {
+            tree.insert(v);
+        }
+        return System.nanoTime() - start;
+    }
+
+    private static long timeAvl(AVLTree<Integer> tree, int[] values) {
+        long start = System.nanoTime();
+        for (int v : values) {
+            tree.insert(v);
+        }
+        return System.nanoTime() - start;
+    }
+
+    /** Builds both trees repeatedly so the JIT has compiled insert before timing starts. */
+    private static void warmUp(Random random) {
+        for (int round = 0; round < 20; round++) {
+            int[] values = uniqueValues(20000, random);
+            timeBst(new BinarySearchTree<>(), values);
+            timeAvl(new AVLTree<>(), values);
+        }
     }
 
     private static int[] uniqueValues(int size, Random random) {
